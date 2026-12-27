@@ -164,6 +164,16 @@ Run it in a separate terminal during local development.
 
 `backend/.env.example` documents the local settings. `backend/.env` is ignored by Git and should contain no credentials you intend to share. The one-port setup serves the built frontend and backend from port `8006`; `npm run dev` is optional and uses Vite's separate development port.
 
+## Deploy to Render without Docker
+
+Deploy the backend as a native Python web service and the frontend as a Static Site. Docker Compose is only for the optional local PostgreSQL setup above.
+
+For the backend service, use root directory `twiggy-food/backend`, build command `pip install -r requirements.txt`, and start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Create a Render PostgreSQL database in the same region and set `TWIGGY_DATABASE_URL` to its Internal Database URL. The backend accepts either `TWIGGY_DATABASE_URL` or `DATABASE_URL` and automatically selects the installed Psycopg 3 driver for Render's `postgres://` and `postgresql://` URL schemes.
+
+For the frontend Static Site, use root directory `twiggy-food/frontend`, build command `npm install && npm run build`, and publish directory `dist`. Set `VITE_API_URL` to the backend's public URL. On the backend, set `TWIGGY_CORS_ORIGINS` to the frontend's public URL. `TWIGGY_API_BASE_URL` can be set to the backend's public URL; if omitted on Render, the service uses Render's `RENDER_EXTERNAL_URL` value.
+
+Keep database credentials, `TWIGGY_JWT_SECRET`, and provider API keys in Render environment settings, not in Git.
+
 ## Troubleshooting
 
 If the backend reports `connection refused` on `127.0.0.1:5433`, PostgreSQL is not running or is not ready yet. Start Docker Desktop, run `docker compose up -d` from `backend/`, then check `docker compose ps` before starting the API again. If the browser shows an old page or the app is missing, run `npm run build` from `frontend/` and reload `http://127.0.0.1:8006`.
