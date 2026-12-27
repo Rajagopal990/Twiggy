@@ -2,6 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, Check, ChefHat, Clock3, Compass, Leaf, LogOut, MapPin, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Utensils, X, Minus } from 'lucide-react'
 
 const API = import.meta.env.VITE_API_URL || ''
+type AppPage = 'discover' | 'genie' | 'orders' | 'profile'
+const appPages: AppPage[] = ['discover', 'genie', 'orders', 'profile']
+type RoutePage = AppPage | 'login' | 'signup'
+function pageFromHash(): RoutePage {
+	const page = window.location.hash.replace(/^#\/?/, '').split(/[?&]/, 1)[0] as RoutePage
+	return appPages.includes(page as AppPage) || page === 'login' || page === 'signup' ? page : 'discover'
+}
 type User={id:string;name:string;email:string;city:string;diet:string;allergens:string[];default_budget:number;delivery_address?:string}
 type Dish={id:string;name:string;description?:string;price:number;diet:string;allergens:string[]|null;spice_level?:string|null;prep_minutes:number;jain_friendly?:boolean|null}
 type Restaurant={id:string;name:string;city:string;cuisine:string;description:string;rating:number|null;is_open:boolean;available_dishes:Dish[];delivery_eta_minutes?:number}
@@ -23,15 +30,46 @@ function dishSafetyReason(user: User, dish: Dish): string | null {
 }
 export default function App(){
  const [token,setToken]=useState(localStorage.getItem('twiggy_token')||'');const [user,setUser]=useState<User|null>(()=>{try{return JSON.parse(localStorage.getItem('twiggy_user')||'null')}catch{return null}})
- const [mode,setMode]=useState<'login'|'signup'>('signup');const [tab,setTab]=useState<'discover'|'genie'|'orders'|'profile'>('discover');const [restaurants,setRestaurants]=useState<Restaurant[]>([]);const [cart,setCart]=useState<Cart|null>(null);const [orders,setOrders]=useState<Order[]>([]);const [menu,setMenu]=useState<{restaurant:Restaurant;dishes:Dish[]}|null>(null);const [search,setSearch]=useState('');const [chat,setChat]=useState<Chat[]>([{role:'assistant',text:'Hi, I’m Genie. Tell me what you are craving and I’ll search the catalog with your dietary profile.'}]);const [draft,setDraft]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');const [preview,setPreview]=useState<Preview|null>(null);const [cartOpen,setCartOpen]=useState(false)
+ const initialPage=pageFromHash();const [mode,setModeState]=useState<'login'|'signup'>(initialPage==='login'?'login':'signup');const [tab,setTabState]=useState<AppPage>(appPages.includes(initialPage as AppPage)?initialPage as AppPage:'discover');const [restaurants,setRestaurants]=useState<Restaurant[]>([]);const [cart,setCart]=useState<Cart|null>(null);const [orders,setOrders]=useState<Order[]>([]);const [menu,setMenu]=useState<{restaurant:Restaurant;dishes:Dish[]}|null>(null);const [search,setSearch]=useState('');const [chat,setChat]=useState<Chat[]>([{role:'assistant',text:'Hi, I’m Genie. Tell me what you are craving and I’ll search the catalog with your dietary profile.'}]);const [draft,setDraft]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');const [preview,setPreview]=useState<Preview|null>(null);const [cartOpen,setCartOpen]=useState(false)
+ function setTab(nextPage: AppPage) {
+	setTabState(nextPage)
+	const nextHash = `#/${nextPage}`
+	if (window.location.hash !== nextHash) window.location.hash = nextHash
+ }
+ function setMode(nextMode: 'login' | 'signup') {
+	setModeState(nextMode)
+	const nextHash = `#/${nextMode}`
+	if (window.location.hash !== nextHash) window.location.hash = nextHash
+ }
+ useEffect(()=>{
+	const syncPage = () => {
+		const page = pageFromHash()
+		if (page === 'login' || page === 'signup') setModeState(page)
+		else setTabState(page)
+	}
+	window.addEventListener('hashchange', syncPage)
+	return () => window.removeEventListener('hashchange', syncPage)
+ },[])
+ useEffect(()=>{
+	const pageName = !token || !user
+		? mode === 'signup' ? 'Create account' : 'Sign in'
+		: ({discover:'Discover restaurants',genie:'Ask Genie',orders:'Your orders',profile:'Preferences'} satisfies Record<AppPage,string>)[tab]
+	document.title = `${pageName} | Twiggy`
+ },[mode,tab,token,user])
+ useEffect(()=>{
+	const pageName = !token || !user
+		? mode === 'signup' ? 'Create account' : 'Sign in'
+		: ({discover:'Discover restaurants',genie:'Ask Genie',orders:'Your orders',profile:'Preferences'} satisfies Record<AppPage,string>)[tab]
+	document.title = `${pageName} | Twiggy`
+ },[mode,tab,token,user])
  const [profile,setProfile]=useState({city:user?.city||'Chennai',diet:user?.diet||'veg',allergens:user?.allergens.join(', ')||'',budget:user?.default_budget||500,address:user?.delivery_address||''})
  const [previewAck, setPreviewAck] = useState(false)
  const [placeAck, setPlaceAck] = useState(false)
  const [loadingCatalog, setLoadingCatalog] = useState(true)
  async function refresh(){if(!token)return;setLoadingCatalog(true);try{const [r,c]=await Promise.all([call<{items:Restaurant[]}>('/api/restaurants?city='+encodeURIComponent(user?.city||'Chennai')+'&keywords='+encodeURIComponent(search),token),call<Cart>('/api/cart',token)]);setRestaurants(r.items);setCart(c)}catch(e){setError((e as Error).message);if((e as Error).message.toLowerCase().includes('token'))logout()}finally{setLoadingCatalog(false)}}
  useEffect(()=>{void refresh()},[token,user?.city,search])
- async function loginSubmit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError('');const f=new FormData(e.currentTarget);const endpoint=mode==='signup'?'/api/auth/register':'/api/auth/login';const data=Object.fromEntries(f.entries());try{const result=await call<{token:string;user:User}>(endpoint,undefined,{method:'POST',body:JSON.stringify(mode==='signup'?{...data,budget:Number(data.budget||500),allergens:String(data.allergens||'').split(',').map(a=>a.trim()).filter(Boolean)}:data)});localStorage.setItem('twiggy_token',result.token);localStorage.setItem('twiggy_user',JSON.stringify(result.user));setToken(result.token);setUser(result.user);setProfile({city:result.user.city,diet:result.user.diet,allergens:result.user.allergens.join(', '),budget:result.user.default_budget,address:result.user.delivery_address||''})}catch(err){setError((err as Error).message)}}
- function logout(){localStorage.removeItem('twiggy_token');localStorage.removeItem('twiggy_user');setToken('');setUser(null);setCart(null);setOrders([])}
+ async function loginSubmit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError('');const f=new FormData(e.currentTarget);const endpoint=mode==='signup'?'/api/auth/register':'/api/auth/login';const data=Object.fromEntries(f.entries());try{const result=await call<{token:string;user:User}>(endpoint,undefined,{method:'POST',body:JSON.stringify(mode==='signup'?{...data,budget:Number(data.budget||500),allergens:String(data.allergens||'').split(',').map(a=>a.trim()).filter(Boolean)}:data)});localStorage.setItem('twiggy_token',result.token);localStorage.setItem('twiggy_user',JSON.stringify(result.user));setToken(result.token);setUser(result.user);setProfile({city:result.user.city,diet:result.user.diet,allergens:result.user.allergens.join(', '),budget:result.user.default_budget,address:result.user.delivery_address||''});setTab('discover')}catch(err){setError((err as Error).message)}}
+ function logout(){localStorage.removeItem('twiggy_token');localStorage.removeItem('twiggy_user');setToken('');setUser(null);setCart(null);setOrders([]);setMode('signup')}
  async function openMenu(r:Restaurant){try{const m=await call<{restaurant:Restaurant;dishes:Dish[]}>(`/api/restaurants/${r.id}/menu`,token);setMenu(m)}catch(e){setError((e as Error).message)}}
  async function add(d:Dish){try{const c=await call<Cart>('/api/cart/items',token,{method:'POST',body:JSON.stringify({dish_id:d.id,quantity:1})});setCart(c);setNotice(`${d.name} added to your basket`)}catch(e){setError((e as Error).message)}}
  async function submitChat(e:FormEvent){e.preventDefault();const text=draft.trim();if(!text||busy)return;setDraft('');setChat(x=>[...x,{role:'user',text}]);setBusy(true);try{const r=await call<{message:string;tool_trace:{tool:string;input:object;result_count:number}[]}>('/api/agent/chat',token,{method:'POST',body:JSON.stringify({message:text})});setChat(x=>[...x,{role:'assistant',text:r.message,trace:`MCP · ${r.tool_trace[0]?.tool||'tool'} · ${r.tool_trace[0]?.result_count??0} restaurants`}])}catch(err){setChat(x=>[...x,{role:'assistant',text:(err as Error).message}])}finally{setBusy(false)}}
