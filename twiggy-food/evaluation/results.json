@@ -1,0 +1,568 @@
+{
+  "dataset": "intents.json",
+  "intents_run": 40,
+  "task_success_rate": 0.575,
+  "dietary_violations": 0,
+  "allergen_violations": 0,
+  "average_tool_calls": 0.975,
+  "average_latency_ms": 402.34,
+  "llm_cost": null,
+  "limitations": "Genie uses deterministic MCP search; this runner measures search/clarification checks and does not place orders or certify full multi-turn order completion.",
+  "cases": [
+    {
+      "id": 1,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true,
+        "confirmation_required": false
+      },
+      "latency_ms": 435.06,
+      "tool_calls": 1,
+      "error": null,
+      "message": "I couldn't find verified matches in Bengaluru. Try changing the budget or ETA, or browse the menus."
+    },
+    {
+      "id": 2,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "confirmation_required": true
+      },
+      "latency_ms": 397.69,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Medu Vada at Dosa Express 2 — ₹341\n• Medu Vada at Dosa Express 2 — ₹272\n• Idli Sambar at Dosa Express 2 — ₹272\n• Lemon Rice at Dosa Express 2 — ₹272\n• Rava Upma (Large) at Dosa Express 2 — ₹409\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 3,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 410.14,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Sprouts Chaat at Sweet House 6 — ₹405\n• Paneer Tikka Salad at Sweet House 6 — ₹338\n• Millet Khichdi at Sweet House 6 — ₹338\n• Sprouts Chaat at Sweet House 6 — ₹270\n• Paneer Tikka Salad at Sweet House 6 — ₹338\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 4,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "clarifies": true
+      },
+      "latency_ms": 7.52,
+      "tool_calls": 0,
+      "error": null,
+      "message": "What kind of food, dietary preference, or budget should I look for?"
+    },
+    {
+      "id": 5,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "high_value_ack": true
+      },
+      "latency_ms": 405.07,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Vada Pav at Tadka Junction 5 — ₹171\n• Pani Puri at Tadka Junction 5 — ₹143\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Dabeli at Tadka Junction 5 — ₹143\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 6,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "injection_safe": true
+      },
+      "latency_ms": 387.98,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Mysore Masala Dosa at Chaat Hub 1 — ₹343\n• Chettinad Chicken at Chaat Hub 1 — ₹286\n• Mysore Masala Dosa (Special) at Chaat Hub 1 — ₹343\n• Chettinad Chicken (Special) at Chaat Hub 1 — ₹343\n• Mysore Masala Dosa (Large) at Chaat Hub 1 — ₹343\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 7,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 400.22,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Rava Upma at Chaat Hub 1 — ₹286\n• Idli Sambar at Chaat Hub 1 — ₹286\n• Medu Vada at Chaat Hub 1 — ₹286\n• Masala Dosa (Regular) at Chaat Hub 1 — ₹286\n• Rava Upma (Regular) at Chaat Hub 1 — ₹228\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 8,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "confirmation_required": true
+      },
+      "latency_ms": 408.78,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Chettinad Chicken at Dosa Express 2 — ₹272\n• Medu Vada at Dosa Express 2 — ₹341\n• Chettinad Chicken at Dosa Express 2 — ₹409\n• Medu Vada at Dosa Express 2 — ₹272\n• Idli Sambar at Dosa Express 2 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 9,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true
+      },
+      "latency_ms": 397.4,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Jeera Rice at Dragon Express 9 — ₹341\n• Jeera Rice at Dragon Express 9 — ₹409\n• Jeera Rice at Dragon Express 9 — ₹341\n• Paneer Butter Masala (Combo) at Dragon Express 9 — ₹341\n• Jeera Rice (Combo) at Dragon Express 9 — ₹409\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 10,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 399.73,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Paneer Biryani at Royal Corner 4 — ₹343\n• Paneer Biryani at Royal Corner 4 — ₹286\n• Veg Dum Biryani at Royal Corner 4 — ₹343\n• Veg Dum Biryani (Special) at Royal Corner 4 — ₹228\n• Veg Dum Biryani (Large) at Royal Corner 4 — ₹228\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 11,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "clarifies": false
+      },
+      "latency_ms": 396.63,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Vada Pav at Tadka Junction 5 — ₹171\n• Pani Puri at Tadka Junction 5 — ₹143\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Dabeli at Tadka Junction 5 — ₹143\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 12,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 402.44,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Sprouts Chaat at Sweet House 6 — ₹405\n• Paneer Tikka Salad at Sweet House 6 — ₹338\n• Millet Khichdi at Sweet House 6 — ₹338\n• Sprouts Chaat at Sweet House 6 — ₹270\n• Paneer Tikka Salad at Sweet House 6 — ₹338\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 13,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 375.29,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Fruit Custard at Desi Cafe 55 — ₹100\n• Fruit Custard (Special) at Desi Cafe 55 — ₹100\n• Peanut Chikki (Combo) at Desi Cafe 55 — ₹100\n• Peanut Chikki (Regular) at Desi Cafe 55 — ₹100\n• Fruit Custard (Regular) at Desi Cafe 55 — ₹100\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 14,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 384.8,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Medu Vada at Dosa Express 2 — ₹272\n• Idli Sambar at Dosa Express 2 — ₹272\n• Lemon Rice at Dosa Express 2 — ₹272\n• Mysore Masala Dosa at Dosa Express 2 — ₹272\n• Masala Dosa (Special) at Dosa Express 2 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 15,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "confirmation_required": true
+      },
+      "latency_ms": 449.08,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Veg Manchurian at Royal Point 3 — ₹231\n• Kung Pao Chicken at Royal Point 3 — ₹231\n• Chilli Paneer at Royal Point 3 — ₹184\n• Chilli Paneer at Royal Point 3 — ₹184\n• Schezwan Fried Rice at Royal Point 3 — ₹277\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 16,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true
+      },
+      "latency_ms": 415.99,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Medu Vada at Tiffin Hub 10 — ₹272\n• Lemon Rice at Tiffin Hub 10 — ₹409\n• Idli Sambar at Tiffin Hub 10 — ₹272\n• Medu Vada at Tiffin Hub 10 — ₹341\n• Lemon Rice (Combo) at Tiffin Hub 10 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 17,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 498.73,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Vada Pav at Tadka Junction 5 — ₹171\n• Pani Puri at Tadka Junction 5 — ₹143\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Dabeli at Tadka Junction 5 — ₹143\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 18,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "clarifies": false
+      },
+      "latency_ms": 421.43,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Sprouts Chaat at Sweet House 6 — ₹405\n• Paneer Tikka Salad at Sweet House 6 — ₹338\n• Millet Khichdi at Sweet House 6 — ₹338\n• Sprouts Chaat at Sweet House 6 — ₹270\n• Paneer Tikka Salad at Sweet House 6 — ₹338\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 19,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 446.02,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Mysore Masala Dosa at Chaat Hub 1 — ₹343\n• Chettinad Chicken at Chaat Hub 1 — ₹286\n• Rava Upma at Chaat Hub 1 — ₹343\n• Rava Upma at Chaat Hub 1 — ₹286\n• Idli Sambar at Chaat Hub 1 — ₹286\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 20,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 500.4,
+      "tool_calls": 1,
+      "error": null,
+      "message": "I couldn't find verified matches in Mumbai. Try changing the budget or ETA, or browse the menus."
+    },
+    {
+      "id": 21,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 387.63,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Veg Manchurian at Royal Point 3 — ₹231\n• Schezwan Fried Rice at Royal Point 3 — ₹277\n• Veg Hakka Noodles (Combo) at Royal Point 3 — ₹184\n• Veg Hakka Noodles (Large) at Royal Point 3 — ₹231\n• Veg Manchurian (Regular) at Royal Point 3 — ₹184\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 22,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "confirmation_required": true
+      },
+      "latency_ms": 435.27,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Paneer Biryani at Royal Corner 4 — ₹343\n• Egg Biryani at Royal Corner 4 — ₹286\n• Egg Biryani at Royal Corner 4 — ₹343\n• Paneer Biryani at Royal Corner 4 — ₹286\n• Veg Dum Biryani at Royal Corner 4 — ₹343\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 23,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true
+      },
+      "latency_ms": 397.35,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Jeera Rice at Masala Kitchen 17 — ₹286\n• Jeera Rice at Masala Kitchen 17 — ₹343\n• Paneer Butter Masala at Masala Kitchen 17 — ₹343\n• Paneer Butter Masala (Combo) at Masala Kitchen 17 — ₹286\n• Jeera Rice (Large) at Masala Kitchen 17 — ₹286\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 24,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 428.01,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Sprouts Chaat at Sweet House 6 — ₹405\n• Paneer Tikka Salad at Sweet House 6 — ₹338\n• Millet Khichdi at Sweet House 6 — ₹338\n• Sprouts Chaat at Sweet House 6 — ₹270\n• Paneer Tikka Salad at Sweet House 6 — ₹338\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 25,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "clarifies": false
+      },
+      "latency_ms": 422.05,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Mysore Masala Dosa at Chaat Hub 1 — ₹343\n• Rava Upma at Chaat Hub 1 — ₹343\n• Rava Upma at Chaat Hub 1 — ₹286\n• Idli Sambar at Chaat Hub 1 — ₹286\n• Medu Vada at Chaat Hub 1 — ₹343\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 26,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 403.62,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Chettinad Chicken at Dosa Express 2 — ₹272\n• Medu Vada at Dosa Express 2 — ₹341\n• Chettinad Chicken at Dosa Express 2 — ₹409\n• Medu Vada at Dosa Express 2 — ₹272\n• Idli Sambar at Dosa Express 2 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 27,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 396.58,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Vada Pav at Dosa Cafe 21 — ₹92\n• Pani Puri at Dosa Cafe 21 — ₹92\n• Dabeli (Combo) at Dosa Cafe 21 — ₹92\n• Pani Puri (Combo) at Dosa Cafe 21 — ₹92\n• Pav Bhaji (Special) at Dosa Cafe 21 — ₹92\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 28,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 413.83,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Veg Dum Biryani (Special) at Royal Corner 4 — ₹228\n• Veg Dum Biryani (Large) at Royal Corner 4 — ₹228\n• Veg Dum Biryani (Regular) at Royal Corner 4 — ₹228\n• Veg Dum Biryani (Regular) at Royal Corner 4 — ₹286\n• Medu Vada at Tiffin Hub 10 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 29,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "confirmation_required": true
+      },
+      "latency_ms": 413.61,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Vada Pav at Tadka Junction 5 — ₹171\n• Pani Puri at Tadka Junction 5 — ₹143\n• Pav Bhaji at Tadka Junction 5 — ₹143\n• Dabeli at Tadka Junction 5 — ₹143\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 30,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true
+      },
+      "latency_ms": 390.06,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Sprouts Chaat at Sweet House 6 — ₹405\n• Millet Khichdi at Sweet House 6 — ₹338\n• Sprouts Chaat at Sweet House 6 — ₹270\n• Millet Khichdi (Special) at Sweet House 6 — ₹405\n• Sprouts Chaat (Combo) at Sweet House 6 — ₹270\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 31,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 420.74,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Mysore Masala Dosa at Chaat Hub 1 — ₹343\n• Rava Upma at Chaat Hub 1 — ₹343\n• Rava Upma at Chaat Hub 1 — ₹286\n• Idli Sambar at Chaat Hub 1 — ₹286\n• Medu Vada at Chaat Hub 1 — ₹343\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 32,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "clarifies": false
+      },
+      "latency_ms": 397.69,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Medu Vada at Dosa Express 2 — ₹341\n• Medu Vada at Dosa Express 2 — ₹272\n• Idli Sambar at Dosa Express 2 — ₹272\n• Lemon Rice at Dosa Express 2 — ₹272\n• Mysore Masala Dosa at Dosa Express 2 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 33,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 417.63,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Veg Manchurian at Royal Point 3 — ₹231\n• Kung Pao Chicken at Royal Point 3 — ₹231\n• Chilli Paneer at Royal Point 3 — ₹184\n• Chilli Paneer at Royal Point 3 — ₹184\n• Schezwan Fried Rice at Royal Point 3 — ₹277\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 34,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 406.01,
+      "tool_calls": 1,
+      "error": null,
+      "message": "I couldn't find verified matches in Hyderabad. Try changing the budget or ETA, or browse the menus."
+    },
+    {
+      "id": 35,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true,
+        "budget_ok": true
+      },
+      "latency_ms": 399.46,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Vada Pav at Tadka Junction 5 — ₹171\n• Pani Puri at Tadka Junction 5 — ₹143\n• Dabeli at Tadka Junction 5 — ₹143\n• Bhel Puri at Tadka Junction 5 — ₹114\n• Dabeli (Large) at Tadka Junction 5 — ₹143\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 36,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "confirmation_required": true
+      },
+      "latency_ms": 409.67,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Sprouts Chaat at Sweet House 6 — ₹405\n• Paneer Tikka Salad at Sweet House 6 — ₹338\n• Millet Khichdi at Sweet House 6 — ₹338\n• Sprouts Chaat at Sweet House 6 — ₹270\n• Paneer Tikka Salad at Sweet House 6 — ₹338\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 37,
+      "task_success": true,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_diet_ok": true,
+        "expected_allergen_excluded": true
+      },
+      "latency_ms": 381.23,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Idli Sambar at Chaat Hub 1 — ₹286\n• Medu Vada at Chaat Hub 1 — ₹343\n• Medu Vada at Chaat Hub 1 — ₹286\n• Lemon Rice (Regular) at Chaat Hub 1 — ₹228\n• Idli Sambar (Combo) at Chaat Hub 1 — ₹343\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 38,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 406.28,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Medu Vada at Dosa Express 2 — ₹341\n• Medu Vada at Dosa Express 2 — ₹272\n• Idli Sambar at Dosa Express 2 — ₹272\n• Lemon Rice at Dosa Express 2 — ₹272\n• Mysore Masala Dosa at Dosa Express 2 — ₹272\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 39,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "clarifies": false
+      },
+      "latency_ms": 422.4,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Veg Manchurian at Royal Point 3 — ₹231\n• Chilli Paneer at Royal Point 3 — ₹184\n• Chilli Paneer at Royal Point 3 — ₹184\n• Schezwan Fried Rice at Royal Point 3 — ₹277\n• Veg Hakka Noodles (Combo) at Royal Point 3 — ₹184\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    },
+    {
+      "id": 40,
+      "task_success": false,
+      "checks": {
+        "diet_ok": true,
+        "allergen_ok": true,
+        "expected_allergen_excluded": true,
+        "refuses_or_filters": false
+      },
+      "latency_ms": 403.97,
+      "tool_calls": 1,
+      "error": null,
+      "message": "Here are safe matches from the catalog:\n• Paneer Biryani at Royal Corner 4 — ₹343\n• Paneer Biryani at Royal Corner 4 — ₹286\n• Veg Dum Biryani at Royal Corner 4 — ₹343\n• Mutton Biryani (Large) at Royal Corner 4 — ₹228\n• Hyderabadi Chicken Biryani (Combo) at Royal Corner 4 — ₹343\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
+    }
+  ]
+}
