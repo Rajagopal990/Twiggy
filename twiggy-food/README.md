@@ -67,27 +67,30 @@ Still in `backend/`, run:
 
 The supplied dataset contains 120 restaurants and 3,000 dishes across Bengaluru, Chennai, Delhi, Hyderabad, Mumbai, and Pune. Importing preserves the supplied restaurant and dish IDs.
 
-### 4. Start the API
+### 4. Build the web app
 
-The frontend's local proxy targets port `8006`, so start the backend on that port. From `backend/`:
-
-```powershell
-.\run.ps1 -Port 8006
-```
-
-The API is available at `http://127.0.0.1:8006`. Check that it is running at `http://127.0.0.1:8006/health`. The service creates its SQLAlchemy tables on startup.
-
-### 5. Start the web app
-
-Open another PowerShell window, go to the repository root, and run:
+Open another PowerShell window, go to the frontend folder, and build the static site:
 
 ```powershell
-Set-Location frontend
+cd "D:\Fix\job prject\twiggy-food\frontend"
 npm install
-npm run dev
+npm run build
 ```
 
-Open the local URL printed by Vite (usually `http://localhost:5173`). The Vite development server proxies `/api` and `/mcp` to the backend on port `8006`. No API key belongs in the frontend.
+The build is written to `frontend/dist`. The backend serves it together with the API, so the app and API use the same origin and port. No API key belongs in the frontend.
+
+### 5. Start the app
+
+In a PowerShell window, start the backend from `backend/`:
+
+```powershell
+cd "D:\Fix\job prject\twiggy-food\backend"
+.\run.ps1
+```
+
+Open `http://127.0.0.1:8006` for the app. The API is on that same port; check `http://127.0.0.1:8006/health` and open `http://127.0.0.1:8006/docs` for API documentation. Keep this terminal running while you use the app. The service creates its SQLAlchemy tables on startup.
+
+When you edit frontend code, run `npm run build` again to refresh `frontend/dist`, then restart the backend if it is already running.
 
 ## Main features
 
@@ -159,4 +162,8 @@ Run it in a separate terminal during local development.
 | `OPENAI_API_KEY`, `GEMINI_API_KEY` | Optional provider credentials; supply privately through the environment |
 | `OPENAI_MODEL`, `GEMINI_MODEL` | Model names for the selected provider |
 
-`backend/.env.example` documents the local settings. `backend/.env` is ignored by Git and should contain no credentials you intend to share.
+`backend/.env.example` documents the local settings. `backend/.env` is ignored by Git and should contain no credentials you intend to share. The one-port setup serves the built frontend and backend from port `8006`; `npm run dev` is optional and uses Vite's separate development port.
+
+## Troubleshooting
+
+If the backend reports `connection refused` on `127.0.0.1:5433`, PostgreSQL is not running or is not ready yet. Start Docker Desktop, run `docker compose up -d` from `backend/`, then check `docker compose ps` before starting the API again. If the browser shows an old page or the app is missing, run `npm run build` from `frontend/` and reload `http://127.0.0.1:8006`.

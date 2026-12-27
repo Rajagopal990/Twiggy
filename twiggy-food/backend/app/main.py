@@ -11,6 +11,7 @@ from uuid import uuid4
 from typing import Literal
 from fastapi import Depends, FastAPI, HTTPException, Header, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
@@ -487,3 +488,9 @@ async def agent_chat(data: ChatRequest, user: User = Depends(current_user), auth
     else:
         message = "Here are safe matches from the catalog:\n" + "\n".join(f"• {d['name']} at {d['restaurant']} — ₹{d['price']:.0f}" for d in matches[:5]) + "\nChoose a dish to add it from the menu. I will wait for explicit confirmation before any order is placed."
     return {"message": message, "matches": matches[:20], "tool_trace": [{"tool": "search_restaurants", "input": args, "result_count": len(found.get("items", []))}]}
+
+# Serve the compiled Vite app from this same origin when a frontend build exists.
+# API routes above keep precedence; the root mount serves the browser application.
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
