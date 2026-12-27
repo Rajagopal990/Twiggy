@@ -1,45 +1,162 @@
-# Twiggy Food — commerce API, MCP and Genie
+# Twiggy Food
 
-A local-first React + FastAPI starter for the Twiggy specification. It uses the supplied dataset IDs, authenticated REST endpoints, an authenticated remote MCP Streamable HTTP endpoint, and Genie web chat that calls the MCP search tool.
+Twiggy Food is a local food ordering demo with a React and TypeScript web app, a FastAPI backend, a PostgreSQL database, and an optional AI assistant called Genie. Customers can browse restaurants and menus, manage a cart, review an order before placing it, and track or cancel orders.
 
-## Project structure
+The project also exposes its authenticated features as MCP tools. Genie can use the restaurant search tool to find options; customers still use the app's explicit cart and checkout controls to order.
 
-- `backend/app/main.py`: FastAPI auth/profile, catalog, cart, checkout preview/place, tracking and Genie REST routes.
-- `backend/app/mcp_server.py`: eight authenticated MCP tools mounted into the API at `/mcp`.
-- `backend/app/mcp_schemas.py`: typed MCP inputs/outputs.
-- `backend/app/models.py`, `database.py`, `security.py`: persistence, schemas and token/password helpers.
-- `backend/scripts/import_dataset.py`: id-preserving restaurant/dish CSV importer.
-- `frontend/`: responsive React + TypeScript + Vite application.
-- `dataset/twiggy_genie_v1/`: source-provided JSON/CSV and 40 intent fixtures.
+## What is in this repository
 
-## Run locally (PowerShell)
+```text
+backend/                    FastAPI service, database models, MCP server, importer
+  app/                      API, security, persistence, Genie and order worker
+  scripts/import_dataset.py Import the supplied restaurant and dish CSV files
+  tests/                    Backend test suite
+  compose.yaml              Local PostgreSQL service
+  run.ps1                   Start the API with the backend virtual environment
+dataset/twiggy_genie_v1/    Restaurant, dish and sample intent data
+evaluation/                 Intent evaluation runner and saved results
+frontend/                   React + TypeScript + Vite web application
+```
 
-1. Backend: `cd backend`; create a venv with `py -m venv .venv`; activate it with `.\.venv\Scripts\Activate.ps1`; install `pip install -e ".[dev]"`.
-2. Copy `backend/.env.example` to `backend/.env` and set a local password. Choose `AI_PROVIDER=openai` with `OPENAI_API_KEY`, or `AI_PROVIDER=gemini` with `GEMINI_API_KEY`. Keep both keys in `backend/.env`; do not put them in the frontend or commit them. From `backend/`, start PostgreSQL in Docker with `docker compose up -d`; it listens only on `127.0.0.1:5433` and keeps its data in a Docker volume. The backend and importer read settings from `.env`.
-3. Import the supplied catalog into PostgreSQL: `.\.venv\Scripts\python.exe -m scripts.import_dataset --restaurants ..\dataset\twiggy_genie_v1\restaurants.csv --dishes ..\dataset\twiggy_genie_v1\dishes.csv`. It includes Bengaluru, Chennai, Delhi, Hyderabad, Mumbai, and Pune.
-4. From `backend/`, launch the API with `.\run.ps1`. If your terminal is already in `backend/app/`, run `..\run.ps1` instead. The script selects the backend virtual environment and sets the import directory, so the `app` package resolves correctly. It serves on `http://127.0.0.1:8006` by default.
-5. In another terminal: `cd frontend`; `npm install`; then `npm run dev`. Vite proxies `/api` and `/mcp` requests to the backend at `http://127.0.0.1:8006`, so leave `VITE_API_URL` empty for local development. Open the Vite URL shown in the terminal.
-6. Run backend checks from `backend/` with `.\.venv\Scripts\python.exe -m pytest -q` so pytest uses the project environment; build the web app with `npm run build` from `frontend/`.
-7. Optionally run the development order simulator in a third backend terminal with `python -m app.worker`.
+## Requirements
 
-The app creates SQLAlchemy tables on startup for local convenience. The local PostgreSQL volume persists between restarts. Keep `.env` credentials private.
+- Windows PowerShell (the commands below use PowerShell)
+- Python 3.11 or newer
+- Node.js and npm
+- Docker Desktop, for the PostgreSQL setup below
 
-## Test bearer token and MCP client
+## Run the app locally
 
-`POST http://localhost:8006/api/eval/token` with JSON `{"diet":"veg","allergens":["peanuts"],"city":"Chennai","budget":500}` returns a fresh user's `{"token":"..."}`. Use it as `Authorization: Bearer <token>` with an MCP Streamable HTTP client connected to `http://localhost:8006/mcp`. The tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
+### 1. Configure the backend
 
-MCP tools proxy the same authenticated REST API as the website. `preview_order` creates a per-user, ten-minute, one-use confirmation snapshot; placing with an invalid, expired, reused, cross-user, or stale-cart confirmation is rejected. High-value orders require acknowledgements on preview and placement.
+From the repository root, create the backend environment file and Python virtual environment:
 
-## Safety and limits
+```powershell
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+py -3.11 -m venv backend/.venv
+Set-Location backend
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
 
-- Cart insertion and checkout revalidate diet, Jain suitability, restaurant open flag, and allergens. Unknown allergen data fails closed.
-- Catalog descriptions are treated as data. Genie uses the OpenAI Responses API for language understanding and calls only the authenticated, read-only MCP restaurant search tool.
-- Restaurant search supports city, cuisine, minimum rating, diet, dish price, ETA and keywords. ETA uses prep time plus Haversine travel time when user delivery coordinates are supplied; otherwise travel is estimated at 20 minutes. It is not live routing/geocoding.
-- If OpenAI is selected without a key, Genie keeps its deterministic MCP search fallback. Gemini selection requires `GEMINI_API_KEY`. Either model can call only the read-only MCP search tool; add dishes from menus and place orders only through explicit checkout controls.
-- The simulator is a separate development worker and should be supervised separately in deployment. No unauthenticated maintenance route is exposed.
+The example environment file has placeholder database and JWT values. They are for local development only. If you change `POSTGRES_PASSWORD`, update the password in `TWIGGY_DATABASE_URL` to match. Set `TWIGGY_JWT_SECRET` to a private value before using the app with real data. Keep `backend/.env` out of version control and do not place provider keys in source files or frontend settings.
 
-## Evaluation (measured local run)
+Genie works with a deterministic search fallback when no AI provider key is configured. If you want provider-backed responses, set `AI_PROVIDER` and the corresponding `OPENAI_API_KEY` or `GEMINI_API_KEY` in your shell environment; do not commit those values. For example, in PowerShell:
 
-Run `python ../evaluation/run_evaluation.py --api http://127.0.0.1:8006 --limit 40` from `backend/` after starting the API. The runner calls the provided intent fixture against fresh evaluation users, uses the live MCP-backed Genie route, writes `evaluation/results.json`, and prints task success, safety violations, average tool calls, latency and cost.
+```powershell
+$env:AI_PROVIDER = "openai"
+$env:OPENAI_API_KEY = "<your key>"
+```
 
-The recorded 40-intent run reported **57.5% task success under this runner's search/clarification checks**, **0 dietary violations**, **0 allergen violations**, and **0.975 average tool calls**. That run used the deterministic fallback, so it does not measure LLM cost or provider quality. The runner explicitly does not place orders or certify full multi-turn ordering, so its task-success figure is not a full M6 end-to-end order success rate. Results are reproducible, not a production claim.
+### 2. Start PostgreSQL
+
+From the `backend/` directory opened in the previous step:
+
+```powershell
+docker compose up -d
+```
+
+PostgreSQL is published on `127.0.0.1:5433`. Docker keeps its data in the `twiggy_postgres_data` volume, so it persists across container restarts.
+
+### 3. Import the catalog
+
+Still in `backend/`, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.import_dataset --restaurants ..\dataset\twiggy_genie_v1\restaurants.csv --dishes ..\dataset\twiggy_genie_v1\dishes.csv
+```
+
+The supplied dataset contains 120 restaurants and 3,000 dishes across Bengaluru, Chennai, Delhi, Hyderabad, Mumbai, and Pune. Importing preserves the supplied restaurant and dish IDs.
+
+### 4. Start the API
+
+The frontend's local proxy targets port `8006`, so start the backend on that port. From `backend/`:
+
+```powershell
+.\run.ps1 -Port 8006
+```
+
+The API is available at `http://127.0.0.1:8006`. Check that it is running at `http://127.0.0.1:8006/health`. The service creates its SQLAlchemy tables on startup.
+
+### 5. Start the web app
+
+Open another PowerShell window, go to the repository root, and run:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (usually `http://localhost:5173`). The Vite development server proxies `/api` and `/mcp` to the backend on port `8006`. No API key belongs in the frontend.
+
+## Main features
+
+- Account registration, login, and profile preferences
+- Restaurant search by city and filters, with menu browsing
+- Cart management and order preview before placement
+- Order history, tracking, and cancellation
+- Genie chat backed by authenticated MCP restaurant search
+- Eight authenticated MCP tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`
+
+Checkout rechecks dietary preferences, Jain suitability, allergen data, and whether the restaurant is open. Order previews create a one-use confirmation snapshot that expires after ten minutes. Orders over the configured threshold require acknowledgements during preview and placement.
+
+Delivery estimates use restaurant preparation time plus estimated travel time. If delivery coordinates are unavailable, the app uses a fixed travel estimate; it does not perform live routing or geocoding.
+
+## API and MCP quick reference
+
+FastAPI's interactive API documentation is available at `http://127.0.0.1:8006/docs` while the backend is running.
+
+The MCP Streamable HTTP endpoint is `http://127.0.0.1:8006/mcp`. It requires an `Authorization: Bearer <token>` header. For local evaluation only, the API provides a helper endpoint that creates a fresh evaluation user and returns a token:
+
+```powershell
+$result = Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8006/api/eval/token `
+  -ContentType "application/json" `
+  -Body '{"diet":"veg","allergens":["peanuts"],"city":"Chennai","budget":500}'
+$result.token
+```
+
+Use the returned token as a bearer token with the MCP endpoint. Do not use the evaluation-token endpoint as a production authentication method.
+
+## Evaluation and development
+
+Run the backend tests from `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Run the supplied intent evaluation from `backend/` after starting the API:
+
+```powershell
+.\.venv\Scripts\python.exe ..\evaluation\run_evaluation.py --api http://127.0.0.1:8006 --limit 40
+```
+
+The runner writes its output to `evaluation/results.json`. It checks search and clarification behavior against the included intent fixtures; it does not complete multi-turn purchases or measure production quality. You can build the frontend from `frontend/` with:
+
+```powershell
+npm run build
+```
+
+An optional order-status simulator is available from `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.worker
+```
+
+Run it in a separate terminal during local development.
+
+## Configuration reference
+
+| Variable | Purpose |
+| --- | --- |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Credentials used by the local Docker PostgreSQL service |
+| `TWIGGY_DATABASE_URL` | SQLAlchemy database connection string |
+| `TWIGGY_JWT_SECRET` | Secret used to sign login tokens |
+| `TWIGGY_API_BASE_URL` | Backend base URL used by the MCP client; set to the backend port in use |
+| `TWIGGY_CORS_ORIGINS` | Comma-separated allowed browser origins |
+| `AI_PROVIDER` | `openai` or `gemini`; defaults to `openai` |
+| `OPENAI_API_KEY`, `GEMINI_API_KEY` | Optional provider credentials; supply privately through the environment |
+| `OPENAI_MODEL`, `GEMINI_MODEL` | Model names for the selected provider |
+
+`backend/.env.example` documents the local settings. `backend/.env` is ignored by Git and should contain no credentials you intend to share.
