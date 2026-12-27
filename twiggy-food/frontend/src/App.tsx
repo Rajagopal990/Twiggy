@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, Check, ChefHat, Clock3, Compass, Leaf, LogOut, MapPin, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Utensils, X, Minus } from 'lucide-react'
 
-const API = import.meta.env.VITE_API_URL || ''
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 type AppPage = 'discover' | 'genie' | 'orders' | 'profile'
 const appPages: AppPage[] = ['discover', 'genie', 'orders', 'profile']
 type RoutePage = AppPage | 'login' | 'signup'
