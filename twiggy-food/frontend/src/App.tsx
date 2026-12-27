@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRight, Check, ChefHat, Clock3, Compass, Leaf, LogOut, MapPin, MessageCircle, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Utensils, X, Minus } from 'lucide-react'
 
-const API = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+const configuredApi = (import.meta.env.VITE_API_URL || '').trim()
+const API = configuredApi ? new URL(configuredApi).origin : ''
 type AppPage = 'discover' | 'genie' | 'orders' | 'profile'
 const appPages: AppPage[] = ['discover', 'genie', 'orders', 'profile']
 type RoutePage = AppPage | 'login' | 'signup'
@@ -16,7 +17,7 @@ type Cart={items:{item_id:string;dish_id:string;dish_name:string;restaurant_name
 type Order={id:string;status:string;total:number;address:string;items:{dish_name:string;quantity:number}[]}
 type Preview={confirmation_id:string;amount:number;cart:Cart;requires_high_value_acknowledgment:boolean}
 type Chat={role:'user'|'assistant';text:string;trace?:string}
-async function call<T>(path:string,token:string|undefined,init?:RequestInit):Promise<T>{const res=await fetch(`${API}${path}`,{...init,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{}) ,...init?.headers}});const body=await res.json().catch(()=>({}));if(!res.ok){let msg='';if(typeof body.detail==='string')msg=body.detail;else if(Array.isArray(body.detail))msg=body.detail.map((e:any)=>`${e.loc.slice(1).join(' ')}: ${e.msg}`).join('; ');else msg=`Request failed (${res.status})`;throw new Error(msg)};return body as T}
+async function call<T>(path:string,token:string|undefined,init?:RequestInit):Promise<T>{const endpoint=`${API}/${path.replace(/^\/+/, '')}`;const res=await fetch(endpoint,{...init,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{}) ,...init?.headers}});const body=await res.json().catch(()=>({}));if(!res.ok){let msg='';if(typeof body.detail==='string')msg=body.detail;else if(Array.isArray(body.detail))msg=body.detail.map((e:any)=>`${e.loc.slice(1).join(' ')}: ${e.msg}`).join('; ');else msg=`Request failed (${res.status})`;throw new Error(msg)};return body as T}
 const money=(v:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v)
 function dishSafetyReason(user: User, dish: Dish): string | null {
 	if (dish.allergens === null) return 'Allergen information not available'
